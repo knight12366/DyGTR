@@ -1,8 +1,14 @@
-# DyGTR: Dynamic Graph-Guided Embedding Learning for Tool Retrieval in LLM Agents
+<h1 align="center">DyGTR: Dynamic Graph-Guided Embedding Learning for Tool Retrieval in LLM Agents</h1>
 
-**AAAI 2027 · Main Technical Track**
+<p align="center"><strong>AAAI 2027</strong></p>
 
-Lin Ren, Chenghang Zhang, ZouZongpeng, Yongbin Liu, Chunping Ouyang, Ying Yu, Yishuai Geng, Guohui Xiao
+<p align="center">Lin Ren, Chenghang Zhang, ZouZongpeng, Yongbin Liu, Chunping Ouyang, Ying Yu, Yishuai Geng, Guohui Xiao</p>
+
+<p align="center">
+  <img alt="AAAI 2027" src="https://img.shields.io/badge/AAAI-2027-a51c30">
+  <a href="result/table1_main_recall/table1.md"><img alt="Results: Recall@3 and Recall@5" src="https://img.shields.io/badge/Results-Recall%403%20%2F%20Recall%405-286090"></a>
+  <a href="requirements.txt"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776ab"></a>
+</p>
 
 ---
 
