@@ -14,7 +14,7 @@ data/                dataset splits and graph inputs (user-provided; not include
 data_preprocess/     trajectory and graph construction, and the OOD split builder
 src/                 DyGTR training code (src/DyGTR/)
 eval/                Recall@K and MRR evaluation, plus the comparison launchers
-visualize/           optional figure/report scripts (not included in this snapshot)
+visualize/           optional figure/report scripts
 model/               local backbone/checkpoints (user-provided or generated)
 result/              included tables/figures; new runtime outputs are ignored
 ```
@@ -85,8 +85,7 @@ rebuilt with the *current* encoder (`src/DyGTR/dynamic_graph_sdd.py`):
 
 Each epoch's positives, negatives, refresh statistics, and the added / removed /
 retained edge counts and Jaccard similarity against the previous epoch are dumped
-under the run's graph directory. The included graph-evolution outputs can be found
-under `result/figure/`; their original visualization script is not in this snapshot.
+under the run's graph directory.
 
 ### 4. Evaluation protocol
 
