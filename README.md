@@ -18,7 +18,20 @@ The paper evaluates DyGTR on ToolBench, ToolHop, ToolRet, and API-Bank with BGE-
 
 ---
 
-## Main Results
+## Benchmark Statistics
+
+The train/test split keeps semantic task clusters together. Each retained test target tool is unseen in the training labels and call histories. Table 2 of the paper reports the following retrieval instance counts.
+
+| Benchmark | Train instances | Test instances |
+|---|---:|---:|
+| ToolBench | 9,499 | 9,474 |
+| ToolHop | 1,954 | 1,955 |
+| ToolRet | 4,625 | 4,426 |
+| API-Bank | 471 | 554 |
+
+---
+
+## Main Experimental Results
 
 Average Recall (%) over the four benchmarks, as reported in the paper.
 
@@ -30,38 +43,3 @@ Average Recall (%) over the four benchmarks, as reported in the paper.
 | Qwen3-Embedding | **DyGTR** | **63.04** | **71.12** |
 
 Full comparison tables are available in [result/table1_main_recall](result/table1_main_recall).
-
----
-
-## Quick Start
-
-Use Python 3.10+, a CUDA-capable NVIDIA GPU, and a Linux/Bash environment.
-
-```bash
-pip install -r requirements.txt
-```
-
-Place the processed datasets under `data/` and prepare the backbone model following [MODEL.md](MODEL.md). See [data_preprocess/README.md](data_preprocess/README.md) for input formats.
-
-Run from the repository root:
-
-```bash
-bash run.sh check
-bash run.sh preprocess
-DATASETS="ToolHop" GPU_ID=0 bash run.sh train
-bash run.sh evaluate
-```
-
-Supported dataset keys: `Toolbench`, `ToolHop`, `toolret`, and `apibank`. Configurable parameters are documented in [config/README.md](config/README.md).
-
----
-
-## Repository Structure
-
-```text
-config/             Training and preprocessing configurations
-data_preprocess/    Data preparation and graph construction
-src/DyGTR/          DyGTR training implementation
-eval/               Retrieval evaluation
-result/             Result tables and examples
-```
