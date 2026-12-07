@@ -22,6 +22,10 @@ DyGTR learns tool embeddings with a dynamic tool graph. A shared encoder is trai
 
 The paper evaluates DyGTR on ToolBench, ToolHop, ToolRet, and API-Bank with BGE-M3 and Qwen3-Embedding, under a split where every test target tool is unseen during training.
 
+![Tool trajectories and the observed usage graph](assets/usage-graph.png)
+
+*Figure 1. Training trajectories connect tools used in sequence. The resulting graph is sparse, motivating the search for additional tool relations.*
+
 ![DyGTR framework overview](assets/dygtr-overview.png)
 
 *Overview of DyGTR (Figure 2 in the paper).*
@@ -43,13 +47,18 @@ The train/test split keeps semantic task clusters together. Each retained test t
 
 ## Main Experimental Results
 
-Average Recall (%) over the four benchmarks, as reported in the paper.
+![Recall at 3 and 5 across four benchmarks for both backbones](assets/main-results.png)
 
-| Backbone | Method | Recall@3 | Recall@5 |
-|---|---|---:|---:|
-| BGE-M3 | ToolRetriever | 52.45 | 61.77 |
-| BGE-M3 | **DyGTR** | **55.81** | **65.13** |
-| Qwen3-Embedding | ToolRetriever | 58.95 | 66.71 |
-| Qwen3-Embedding | **DyGTR** | **63.04** | **71.12** |
+*Table 3. Recall@3 and Recall@5 (%) on ToolBench, ToolHop, ToolRet, and API-Bank, including baselines and ablations.* [View the results as a text table](result/table1_main_recall/table1.md).
 
-Full comparison tables are available in [result/table1_main_recall](result/table1_main_recall).
+### Cross-Dataset Transfer
+
+![Average recall across six source-to-target transfers](assets/transfer-recall.png)
+
+*Figure 3. With Qwen3-Embedding, DyGTR averages 41.7% Recall@3 and 51.7% Recall@5 across the six transfer directions among ToolBench, ToolHop, and ToolRet.*
+
+### Graph Dynamics
+
+![Number of tools covered by the dynamic graph across refresh epochs](assets/graph-coverage.png)
+
+*Figure 4. The first refresh expands tool coverage on both ToolBench and ToolRet. Later refreshes continue to add and remove tools while total coverage stays relatively stable.*
