@@ -7,11 +7,11 @@
 <p align="center"><sup>1</sup> Southeast University &nbsp;&middot;&nbsp; <sup>2</sup> University of South China</p>
 
 <p align="center">
-  <img alt="AAAI 2027" src="https://img.shields.io/badge/AAAI-2027-a51c30">
-  <a href="result/table1_main_recall/table1.md"><img alt="Results: Recall@3 and Recall@5" src="https://img.shields.io/badge/Results-Recall%403%20%2F%20Recall%405-286090"></a>
-  <a href="requirements.txt"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776ab"></a>
-  <a href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B"><img alt="Backbone: Qwen3-Embedding-0.6B" src="https://img.shields.io/badge/Backbone-Qwen3--Embedding--0.6B-6750a4"></a>
-  <a href="https://huggingface.co/BAAI/bge-m3"><img alt="Backbone: BGE-M3" src="https://img.shields.io/badge/Backbone-BGE--M3-286090"></a>
+  <img alt="AAAI 2027" src="https://img.shields.io/badge/AAAI-2027-a51c30" title="Accepted to the AAAI 2027 Main Technical Track">
+  <a href="result/table1_main_recall/table1.md"><img alt="Results: Recall@3 and Recall@5" src="https://img.shields.io/badge/Results-Recall%403%20%2F%20Recall%405-286090" title="Recall results across all four benchmarks"></a>
+  <a href="requirements.txt"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776ab" title="Python version for running the code"></a>
+  <a href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B"><img alt="Backbone: Qwen3-Embedding-0.6B" src="https://img.shields.io/badge/Backbone-Qwen3--Embedding--0.6B-6750a4" title="Qwen embedding backbone used in the experiments"></a>
+  <a href="https://huggingface.co/BAAI/bge-m3"><img alt="Backbone: BGE-M3" src="https://img.shields.io/badge/Backbone-BGE--M3-286090" title="BGE embedding backbone used in the experiments"></a>
 </p>
 
 ---
@@ -24,11 +24,13 @@ The paper evaluates DyGTR on ToolBench, ToolHop, ToolRet, and API-Bank with BGE-
 
 <p align="center"><img src="assets/usage-graph.png" alt="Tool trajectories and the observed usage graph"></p>
 
-*Figure 1. Training trajectories connect tools used in sequence. The resulting graph is sparse, motivating the search for additional tool relations.*
+*Figure 1. Tool-call histories connect tools used in sequence, leaving unseen tools outside the observed graph.*
 
 ### DyGTR Framework
 
 <p align="center"><img src="assets/dygtr-overview.png" alt="DyGTR framework overview"></p>
+
+*During training, tool embeddings update the graph, and the resulting tool pairs train the encoder for the next epoch.*
 
 ---
 
@@ -49,7 +51,7 @@ The train/test split keeps semantic task clusters together. Each retained test t
 
 <p align="center"><img src="assets/main-results.png" alt="Recall at 3 and 5 across four benchmarks for both backbones"></p>
 
-*Table 3. Recall@3 and Recall@5 (%) on ToolBench, ToolHop, ToolRet, and API-Bank, including baselines and ablations.* [View the results as a text table](result/table1_main_recall/table1.md).
+*Table 3. Across four benchmarks, DyGTR improves average Recall@5 over ToolRetriever from 61.77% to 65.13% with BGE-M3 and from 66.71% to 71.12% with Qwen3-Embedding.* [View the results as a text table](result/table1_main_recall/table1.md).
 
 ### Cross-Dataset Transfer
 
