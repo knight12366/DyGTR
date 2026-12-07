@@ -10,6 +10,8 @@
   <img alt="AAAI 2027" src="https://img.shields.io/badge/AAAI-2027-a51c30">
   <a href="result/table1_main_recall/table1.md"><img alt="Results: Recall@3 and Recall@5" src="https://img.shields.io/badge/Results-Recall%403%20%2F%20Recall%405-286090"></a>
   <a href="requirements.txt"><img alt="Python 3.10+" src="https://img.shields.io/badge/Python-3.10%2B-3776ab"></a>
+  <a href="https://huggingface.co/Qwen/Qwen3-Embedding-0.6B"><img alt="Backbone: Qwen3-Embedding-0.6B" src="https://img.shields.io/badge/Backbone-Qwen3--Embedding--0.6B-6750a4"></a>
+  <a href="https://huggingface.co/BAAI/bge-m3"><img alt="Backbone: BGE-M3" src="https://img.shields.io/badge/Backbone-BGE--M3-286090"></a>
 </p>
 
 ---
