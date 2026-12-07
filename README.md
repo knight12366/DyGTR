@@ -62,3 +62,102 @@ The train/test split keeps semantic task clusters together. Each retained test t
 <p align="center"><img src="assets/graph-coverage.png" alt="Number of tools covered by the dynamic graph across refresh epochs"></p>
 
 *Figure 4. The first refresh expands tool coverage on both ToolBench and ToolRet. Later refreshes continue to add and remove tools while total coverage stays relatively stable.*
+
+---
+
+## Setup
+
+### 1. Install dependencies
+
+Run the commands from the repository root on Linux with Bash and Python 3.10+. Training uses a CUDA-capable NVIDIA GPU.
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+python -m pip install -r requirements.txt
+```
+
+### 2. Prepare the dataset
+
+Place the processed splits under `data/<dataset>/`. The dataset keys are `Toolbench`, `ToolHop`, `toolret`, and `apibank`. For example, the ToolHop directory should contain:
+
+```text
+data/ToolHop/
+├── train_question_set.json
+├── train_tool_set.json
+├── test_question_set.json
+└── test_tool_set.json
+```
+
+Build the history graph and seed tool pairs from the training split:
+
+```bash
+DATASETS=ToolHop bash run.sh preprocess
+```
+
+See the [preprocessing guide](data_preprocess/README.md) for graph formats and settings.
+
+### 3. Prepare the backbone
+
+Download [Qwen3-Embedding-0.6B](https://huggingface.co/Qwen/Qwen3-Embedding-0.6B) to `model/Qwen3-Embedding/Qwen3-Embedding-0.6B/`, or set `BASE_MODEL` to the local model directory. The paper also evaluates [BGE-M3](https://huggingface.co/BAAI/bge-m3).
+
+## Training and Running Baselines
+
+Train DyGTR on ToolHop using GPU 0:
+
+```bash
+DATASETS=ToolHop GPU_ID=0 bash run.sh train
+```
+
+The comparison launcher evaluates six methods. Its baseline runners must be available at the paths below for the full comparison.
+
+| Method | Runner or model |
+|---|---|
+| Zero-shot | Frozen embedding backbone |
+| ToolRetriever | `src/ToolRetriever/train_query_tool.py` |
+| Tool2Vec | `src/tool2Vec/run_tool2vec.py` |
+| COLT | `src/colt/train.py` |
+| TGR | `src/TGR/run_toolhop_tgr.py` |
+| DyGTR | `src/DyGTR/train_dynamic_sdd.py` |
+
+With the four datasets, graphs, backbone, and baseline runners in place, run the comparison for MRR and Recall@1 through Recall@100:
+
+```bash
+bash run.sh compare
+```
+
+See the [evaluation guide](eval/README.md) for the individual evaluation commands.
+
+## Repository Structure
+
+```text
+.
+├── assets/             # Paper figures and results table
+├── config/             # Training and preprocessing settings
+├── data_preprocess/    # Split preparation and graph construction
+├── eval/               # Retrieval metrics and comparison launchers
+├── result/             # Experiment tables and examples
+├── src/DyGTR/          # DyGTR training and graph updates
+├── MODEL.md            # Backbone setup
+├── requirements.txt    # Python dependencies
+└── run.sh              # Preprocessing, training, and evaluation entry point
+```
+
+## Setup Check
+
+After preparing all four datasets and graphs, check the file layout and backbone path:
+
+```bash
+bash run.sh check
+```
+
+## Citation
+
+```bibtex
+@inproceedings{ren2027dygtr,
+  title     = {{DyGTR}: Dynamic Graph-Guided Embedding Learning for Tool Retrieval in {LLM} Agents},
+  author    = {Ren, Lin and Zhang, Chenghang and {ZouZongpeng} and Liu, Yongbin and Ouyang, Chunping and Yu, Ying and Geng, Yishuai and Xiao, Guohui},
+  booktitle = {Proceedings of the AAAI Conference on Artificial Intelligence},
+  year      = {2027}
+}
+```
