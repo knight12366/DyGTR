@@ -12,6 +12,10 @@ DyGTR learns tool embeddings with a dynamic tool graph. A shared encoder is trai
 
 The paper evaluates DyGTR on ToolBench, ToolHop, ToolRet, and API-Bank with BGE-M3 and Qwen3-Embedding, under a split where every test target tool is unseen during training.
 
+![DyGTR framework overview](assets/dygtr-overview.png)
+
+*Overview of DyGTR (Figure 2 in the paper).*
+
 ---
 
 ## Main Results
