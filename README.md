@@ -22,13 +22,13 @@ DyGTR learns tool embeddings with a dynamic tool graph. A shared encoder is trai
 
 The paper evaluates DyGTR on ToolBench, ToolHop, ToolRet, and API-Bank with BGE-M3 and Qwen3-Embedding, under a split where every test target tool is unseen during training.
 
-![Tool trajectories and the observed usage graph](assets/usage-graph.png)
+<p align="center"><img src="assets/usage-graph.png" alt="Tool trajectories and the observed usage graph"></p>
 
 *Figure 1. Training trajectories connect tools used in sequence. The resulting graph is sparse, motivating the search for additional tool relations.*
 
-![DyGTR framework overview](assets/dygtr-overview.png)
+### DyGTR Framework
 
-*Overview of DyGTR (Figure 2 in the paper).*
+<p align="center"><img src="assets/dygtr-overview.png" alt="DyGTR framework overview"></p>
 
 ---
 
@@ -47,18 +47,18 @@ The train/test split keeps semantic task clusters together. Each retained test t
 
 ## Main Experimental Results
 
-![Recall at 3 and 5 across four benchmarks for both backbones](assets/main-results.png)
+<p align="center"><img src="assets/main-results.png" alt="Recall at 3 and 5 across four benchmarks for both backbones"></p>
 
 *Table 3. Recall@3 and Recall@5 (%) on ToolBench, ToolHop, ToolRet, and API-Bank, including baselines and ablations.* [View the results as a text table](result/table1_main_recall/table1.md).
 
 ### Cross-Dataset Transfer
 
-![Average recall across six source-to-target transfers](assets/transfer-recall.png)
+<p align="center"><img src="assets/transfer-recall.png" alt="Average recall across six source-to-target transfers"></p>
 
 *Figure 3. With Qwen3-Embedding, DyGTR averages 41.7% Recall@3 and 51.7% Recall@5 across the six transfer directions among ToolBench, ToolHop, and ToolRet.*
 
 ### Graph Dynamics
 
-![Number of tools covered by the dynamic graph across refresh epochs](assets/graph-coverage.png)
+<p align="center"><img src="assets/graph-coverage.png" alt="Number of tools covered by the dynamic graph across refresh epochs"></p>
 
 *Figure 4. The first refresh expands tool coverage on both ToolBench and ToolRet. Later refreshes continue to add and remove tools while total coverage stays relatively stable.*
