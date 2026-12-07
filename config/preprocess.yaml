@@ -1,0 +1,43 @@
+# Graph-construction settings, i.e. how data_preprocess/ turns a training split
+# into the two graph inputs DyGTR reads. Both graphs are built from
+# train_question_set.json only; no test trajectory is ever read.
+#
+# data_preprocess/build_graphs.sh applies exactly these values.
+
+history_graph:
+  script: data_preprocess/build_history_graph.py
+  start_node: __START__
+  min_successor_count: 2
+  min_successor_prob: 0.1
+  max_allowed: 10
+  fallback_mode: all
+  transition_mode:
+    Toolbench: last_to_gt   # stepwise trajectories: last(history) -> gt_tool
+    ToolHop: last_to_gt
+    apibank: last_to_gt
+    toolret: cooc           # no step order: gold tools of one query co-occur
+  group_pattern: '__g\d+$'  # cooc mode: stripped from sample_id to group by query
+
+tool_tool_graph:
+  script: data_preprocess/build_tool_tool_graph.py
+  variant: route_A_purified
+  min_edge_count: 1
+  positive_max_hop: 1
+  negative_min_hop: 5
+  negatives_per_anchor: 4
+  neg_max_lexical_overlap: 0.5
+  easy_negatives_only: true
+  target_positive_pairs: 100000
+  target_negative_pairs: 100000
+  random_seed: 42
+  min_positive_lexical_overlap:
+    Toolbench: 0.1
+    ToolHop: 0.1
+    apibank: 0.0
+    toolret: 0.0
+
+toolbench_ood_split:
+  script: data_preprocess/build_ood_splits.py
+  test_ratio: 0.5
+  n_clusters: 100
+  seed: 42

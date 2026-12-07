@@ -1,0 +1,34 @@
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.venv/
+.venv-*/
+
+# IDE and operating system
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+rule/
+
+# Runtime artifacts
+result/*
+!result/.gitkeep
+!result/README.md
+!result/qualitative_examples.csv
+*.log
+
+# Downloaded and trained model artifacts
+model/**/*.safetensors
+model/**/*.bin
+model/**/*.pt
+model/**/*.pth
+model/**/*.ckpt
+model/**/*.zip
+model/DyGTR/
+model/RecallCurve/
+model/MRRCompare/
+model/MRRRecall100FourDatasets/
