@@ -1,6 +1,6 @@
-# DyGTR: dynamic-graph tool retrieval
+# DyGTR: Dynamic Graph-Guided Embedding Learning for Tool Retrieval in LLM Agents
 
-Anonymous supplementary material. This snapshot contains the DyGTR implementation,
+This repository contains the DyGTR implementation,
 data-preprocessing pipeline, evaluation utilities, configurations, and reported
 result artifacts.
 
@@ -21,80 +21,102 @@ result/              included tables/figures; new runtime outputs are ignored
 
 ## The method
 
-DyGTR retrieves tools for a query with a single text encoder, but trains that
-encoder against a **tool-tool graph that is rebuilt from the encoder itself once
-per epoch**. The graph carries workflow evidence — which tools are actually used
-together — so the retriever is shaped by tool relations, not by query-tool
-similarity alone.
+DyGTR (Dynamic Graph-guided Tool Retrieval) trains one shared encoder for
+retrieval contexts and tool cards. A context contains the user request and the
+ordered history of previously called tools; for datasets without call order,
+the context is the request alone. The graph supplies training pairs only.
+Inference encodes tool cards and ranks them by cosine similarity to the context,
+without graph traversal or graph convolution.
 
-### 1. Graph inputs, built from the training split only
+### 1. Usage graph
 
-Two graphs are derived from `train_question_set.json`; no test trajectory is ever
-read (code in `data_preprocess/`, settings in `config/preprocess.yaml`).
+The usage graph is constructed from training tasks only. For ordered trajectories,
+each step contributes `last(history_track) -> gt_tool`; an empty history uses a
+virtual `__START__` node. Dropping the direction gives undirected usage edges.
+For ToolRet, tools associated with the same context are connected pairwise instead.
+These edges represent observed workflow relations and remain fixed.
 
-* **History graph** (`build_history_graph.py`) — the trajectory graph. For
-  stepwise datasets every retrieval step contributes one directed edge
-  `last(history_track) -> gt_tool`, with a virtual `__START__` node carrying the
-  first-step prior. ToolRet has no step order, so the gold tools of one query are
-  joined pairwise instead. An edge means "used together in one workflow", never
-  "similar text".
-* **Seed tool-tool graph** (`build_tool_tool_graph.py`) — the *route A purified*
-  seed positives: pairs adjacent in the history graph, held to a lexical floor.
-  Negatives are sampled from tools unreachable in the graph, rejecting partners
-  whose lexical overlap is too high to be a safe negative.
+The preprocessing entry points are `data_preprocess/build_history_graph.py` and
+`data_preprocess/build_tool_tool_graph.py`, with settings in
+`config/preprocess.yaml`.
 
-### 2. Two training objectives
+### 2. Similarity graph and dynamic graph
 
-Per step the loss is `alpha * L_query2tool + beta * L_tool2tool`
-(`src/DyGTR/train_dynamic_sdd.py`):
+In the paper, all training tools are re-encoded at the start of each epoch.
+Each tool selects its top-k cosine neighbors; these pairs are made undirected
+and deduplicated. The dynamic graph merges usage and similarity edges:
 
-* `L_query2tool` — InfoNCE between a query and its gold tool, with in-batch
-  negatives plus `--hard-neg-per-anchor` mined hard negatives.
-* `L_tool2tool` — InfoNCE over the current graph's tool pairs, pulling co-used
-  tools together and pushing graph-disconnected tools apart.
+```text
+E = E_usage union E_similarity
+```
 
-`beta` is the one dataset-sensitive weight: it decides how much workflow
-structure is allowed to reshape the space. The two terms are back-propagated
-separately — mathematically equivalent to one summed backward pass, at about half
-the peak memory; `--fused-backward` restores the single-pass behaviour.
+The paper uses top-10 outgoing candidates per tool. Incoming selections can give
+a tool more than ten candidate edges. At most five dynamically mined positive
+edges are retained per tool; seed positive edges are preserved outside this cap.
+The implementation is in `src/DyGTR/dynamic_graph_sdd.py`.
 
-### 3. Per-epoch graph refresh
+### 3. Multi-evidence filter
 
-From epoch `--refresh-start` onward, every `--refresh-every` epochs the graph is
-rebuilt with the *current* encoder (`src/DyGTR/dynamic_graph_sdd.py`):
+Candidate pairs are evaluated using five training-side signals:
 
-1. Candidate positives are each tool's `--pos-topk` nearest neighbours under the
-   current embeddings, plus the seed pairs.
-2. Every candidate is scored by weighted model counting over five boolean cues
-   (`src/DyGTR/sdd_scorer.py`) — `sim` from the current cosine, `cooc` 1-hop
-   co-occurrence, `lex` name-plus-description Jaccard, `cat` shared parent tool,
-   `near` graph proximity — under the rule base
+| Signal | Evidence |
+|---|---|
+| `sim` | Sigmoid-transformed embedding cosine similarity |
+| `cooc` | Consecutive calls in training trajectories |
+| `lex` | Jaccard overlap between tool texts |
+| `cat` | Shared name prefix or namespace parent |
+| `near` | Adjacency or a shared neighbor in the graph |
 
-   ```text
-   positive(a,b) <=>  sim AND (cooc OR lex OR cat)
-   negative(a,b) <=> ~sim AND ~cooc AND ~cat AND ~near
-   ```
+The paper defines the soft scores as:
 
-   so a pair needs similarity *and* independent support to become a positive, and
-   must be unrelated on every axis to become a negative. Cosine alone decides
-   nothing.
-3. Pairs scoring above `--pos-threshold` become positives, capped at
-   `--pos-per-tool-cap` per tool; pairs above the negative score's
-   `--neg-threshold` become that anchor's hard negatives, capped at
-   `--neg-per-anchor`.
+```text
+S_pos = sim * (1 - (1 - cooc) * (1 - lex) * (1 - cat))
+S_neg = (1 - sim) * (1 - cooc) * (1 - cat) * (1 - near)
+```
 
-Each epoch's positives, negatives, refresh statistics, and the added / removed /
-retained edge counts and Jaccard similarity against the previous epoch are dumped
-under the run's graph directory.
+Similarity therefore requires additional evidence to admit a dynamically mined
+positive. Thresholded positive pairs and negative pools supply the tool-to-tool
+objective. `src/DyGTR/sdd_scorer.py` evaluates the rules by exact weighted model
+counting. No test trajectories or test labels contribute positive or negative
+tool-tool edges.
 
-### 4. Evaluation protocol
+### 4. Joint training
 
-One shared candidate pool per dataset — training tools plus test tools,
-deduplicated by `tool_id` — is used for every method. MRR uses the **full** rank
-of the gold tool in that pool, never a rank truncated to top-K, so a query whose
-gold tool ranks deep still contributes `1/rank`. Checkpoint selection is by
-Recall@5 on the test split; each run records its command, log, per-epoch history,
-and the selected epoch.
+Both objectives update the shared encoder:
+
+```text
+L_total = alpha * L_context_to_tool + beta * L_tool_to_tool
+```
+
+The context-to-tool contrastive objective aligns each context with its gold tool,
+using the other gold tools in the batch as negatives. The tool-to-tool InfoNCE
+objective contrasts positive tool pairs against sampled negatives. The paper
+sets `alpha = 1.0`, with `beta` controlling the auxiliary graph signal.
+The learned mapping also embeds unseen tool cards into the same space.
+
+### 5. Evaluation protocol
+
+The paper evaluates ToolBench, ToolHop, ToolRet, and API-Bank with BGE-M3 and
+Qwen3-Embedding backbones. Complete tasks or dialogues are grouped into TF-IDF
+semantic clusters, and whole clusters are assigned to train or test. Test
+instances whose target tools occur as training labels or in training histories
+are removed. Every retained test target is therefore unseen in training-side
+supervision. Evaluation ranks the full candidate tool pool and reports Recall@3
+and Recall@5. The repository also provides MRR evaluation utilities.
+
+### 6. Paper settings and executable configuration
+
+The paper reports a single V100, context-tool and tool-pair batch sizes of 16,
+up to three epochs, FP16 mixed precision, gradient checkpointing, and per-epoch
+graph rebuilding. The repository exposes these controls as command-line options.
+Its current presets include batch sizes of 32, dataset-specific top-k values,
+and delayed refresh starts; these presets should not be read as the paper's
+reported settings. Use batch sizes of 16, `--pos-topk 10`, `--refresh-start 1`,
+`--refresh-every 1`, and `--gradient-checkpointing` when configuring these aspects
+to match the paper. FP16 is enabled on CUDA unless `--no-fp16` is passed.
+The trainer also supports extra query-side hard negatives and selects checkpoints
+by test Recall@5; these are implementation behaviors, not protocol details
+specified in the paper.
 
 ## Environment
 
@@ -147,8 +169,9 @@ memory, so a differently-sized GPU can produce slightly different metrics. Pass
 [config/README.md](config/README.md) maps every configuration key to its trainer
 flag. The dataset-sensitive DyGTR values are `beta`, `learning_rate`,
 `temperature`, `refresh_start`, `positive_top_k`, `positive_threshold`, and
-`hard_negatives_per_anchor`; everything else is shared under
-`training_defaults`. The launchers use the `dynamic` variant.
+`hard_negatives_per_anchor`; shared values are stored under
+`training_defaults`. The launchers use the `dynamic` variant. These executable
+presets are configurable; see the paper settings above for the reported setup.
 
 ## Reproduction
 
