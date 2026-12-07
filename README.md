@@ -2,7 +2,9 @@
 
 <p align="center"><strong>AAAI 2027</strong></p>
 
-<p align="center">Lin Ren, Chenghang Zhang, ZouZongpeng, Yongbin Liu, Chunping Ouyang, Ying Yu, Yishuai Geng, Guohui Xiao</p>
+<p align="center">Lin Ren<sup>1</sup>, Chenghang Zhang<sup>2</sup>, ZouZongpeng<sup>2</sup>, Yongbin Liu<sup>2</sup>, Chunping Ouyang<sup>2</sup>, Ying Yu<sup>2</sup>, Yishuai Geng<sup>2</sup>, Guohui Xiao<sup>1</sup></p>
+
+<p align="center"><sup>1</sup> Southeast University &nbsp;&middot;&nbsp; <sup>2</sup> University of South China</p>
 
 <p align="center">
   <img alt="AAAI 2027" src="https://img.shields.io/badge/AAAI-2027-a51c30">
