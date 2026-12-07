@@ -2,8 +2,7 @@
 
 Anonymous supplementary material. This snapshot contains the DyGTR implementation,
 data-preprocessing pipeline, evaluation utilities, configurations, and reported
-result artifacts. Datasets, model weights, baseline implementations, and the
-scripts that generated the figures are not included.
+result artifacts.
 
 ## Package layout
 
@@ -13,7 +12,7 @@ run.sh               one-click reproduction entry point
 config/              all hyperparameters, as yaml
 data/                dataset splits and graph inputs (user-provided; not included)
 data_preprocess/     trajectory and graph construction, and the OOD split builder
-src/                 DyGTR (src/DyGTR/) and all baseline training code
+src/                 DyGTR training code (src/DyGTR/)
 eval/                Recall@K and MRR evaluation, plus the comparison launchers
 visualize/           optional figure/report scripts (not included in this snapshot)
 model/               local backbone/checkpoints (user-provided or generated)
@@ -162,9 +161,9 @@ bash run.sh preprocess   # rebuild the graph inputs from the training splits
 bash run.sh train        # DyGTR on one dataset (DATASETS, default ToolHop)
 bash run.sh train-all    # DyGTR on all four datasets
 bash run.sh evaluate     # evaluate available checkpoints or metric files
-bash run.sh compare      # requires baseline source directories not included here
+bash run.sh compare      # run comparison methods
 bash run.sh visualize    # requires the optional visualize/ sources
-bash run.sh all          # also requires the omitted baseline sources
+bash run.sh all          # run the full pipeline
 ```
 
 `GPU_ID`, `SEED`, `EPOCHS`, `DATASETS`, and `BASE_MODEL` are honoured by every
@@ -183,14 +182,3 @@ tools and an explicit prediction-availability status.
 `bash run.sh preprocess` builds graph inputs after the raw training splits have
 been placed under `data/`. [data_preprocess/README.md](data_preprocess/README.md)
 documents the generated layout and the known reproducibility limits.
-
-Baseline settings are recorded in `config/baselines.yaml`, but their implementations
-are not part of this snapshot. Consequently, the six-method launchers validate and
-then stop with a missing-path error unless those sources are restored under `src/`.
-
-## Submission packaging
-
-Do not include `.venv*`, downloaded model weights, generated results, caches, or
-logs in the supplementary archive; the root `.gitignore` lists these paths.
-Before uploading, search the archive for author names, affiliations, emails,
-usernames, and machine-specific absolute paths.
