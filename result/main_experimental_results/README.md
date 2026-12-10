@@ -1,4 +1,6 @@
-# Table 1 — main comparison (Recall@3 / Recall@5, %)
+# Main Experimental Results
+
+![Table 3. Main experimental results](../../assets/main-results.png)
 
 Strict out-of-distribution splits; every test target tool is unseen at training time.
 Candidate pool is the deduplicated union of the train and test tool sets. Seed 42,
@@ -28,4 +30,4 @@ shared by both backbone blocks.
 | Qwen3-Embedding-0.6B | w/o multi-evidence | 58.1 | 67.3 | 57.2 | 70.8 | 46.2 | 54.7 | 84.7 | 89.2 | 61.6 | 70.5 |
 | Qwen3-Embedding-0.6B | w/o dynamic graph | 55.1 | 64.8 | 56.7 | 68.8 | 44.4 | 45.2 | 78.3 | 82.7 | 58.6 | 67.4 |
 
-[Download CSV](table1.csv).
+[Download CSV](main_results.csv).
