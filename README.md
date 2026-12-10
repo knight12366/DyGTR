@@ -51,7 +51,7 @@ The train/test split keeps semantic task clusters together. Each retained test t
 
 <p align="center"><img width="100%" src="assets/main-results.png" alt="Recall at 3 and 5 across four benchmarks for both backbones"></p>
 
-*Table 3. Across four benchmarks, DyGTR improves average Recall@5 over ToolRetriever from 61.77% to 65.13% with BGE-M3 and from 66.71% to 71.12% with Qwen3-Embedding.* [View the results as a text table](result/table1_main_recall/table1.md).
+*Table 3. Across four benchmarks, DyGTR improves average Recall@5 over ToolRetriever from 61.8% to 65.2% with BGE-M3 and from 66.7% to 71.1% with Qwen3-Embedding.* [View the results as a text table](result/table1_main_recall/table1.md).
 
 ### Cross-Dataset Transfer
 
