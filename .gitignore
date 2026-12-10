@@ -17,7 +17,6 @@ rule/
 # Runtime artifacts
 result/*
 !result/.gitkeep
-!result/README.md
 !result/qualitative_examples.csv
 *.log
 
