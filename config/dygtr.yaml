@@ -1,0 +1,109 @@
+# Qwen3-Embedding-0.6B hyperparameters for DyGTR experiments.
+# Underscored keys map directly to train_dynamic_sdd.py CLI flags by replacing
+# underscores with hyphens (for example, positive_threshold -> --pos-threshold).
+
+backbone:
+  name: Qwen3-Embedding-0.6B
+  local_path: model/Qwen3-Embedding/Qwen3-Embedding-0.6B
+
+training_defaults:
+  alpha: 1.0
+  seed: 42
+  epochs: 3
+  batch_size: 32
+  tool_pair_batch_size: 32
+  grad_accum: 4
+  max_seq_length: 512
+  eval_batch_size: 32
+  refresh_every: 1
+  positive_per_tool_cap: 5
+  negative_per_anchor: 8
+
+datasets:
+  Toolbench:
+    dynamic:
+      beta: 0.2
+      learning_rate: 2.0e-5
+      temperature: 0.05
+      hard_negatives_per_anchor: 4
+      refresh_start: 2
+      positive_top_k: 10
+      positive_threshold: 0.5
+      negative_threshold: 0.5
+      similarity_midpoint: 0.55
+      similarity_scale: 0.08
+    # No separately validated ToolBench SDD setting was supplied.
+    sdd: null
+
+  ToolHop:
+    dynamic:
+      beta: 0.234
+      learning_rate: 3.36e-5
+      temperature: 0.093
+      hard_negatives_per_anchor: 1
+      refresh_start: 3
+      positive_top_k: 6
+      positive_threshold: 0.801
+      negative_threshold: 0.5
+      similarity_midpoint: 0.55
+      similarity_scale: 0.08
+    sdd:
+      beta: 0.092
+      learning_rate: 1.49e-5
+      temperature: 0.061
+      hard_negatives_per_anchor: 3
+      refresh_start: 2
+      positive_top_k: 5
+      positive_threshold: 0.684
+      negative_threshold: 0.416
+      similarity_midpoint: 0.639
+      similarity_scale: 0.099
+
+  ToolRet:
+    dynamic:
+      beta: 0.434
+      learning_rate: 2.30e-5
+      temperature: 0.065
+      hard_negatives_per_anchor: 2
+      refresh_start: 2
+      positive_top_k: 6
+      positive_threshold: 0.67
+      negative_threshold: 0.5
+      similarity_midpoint: 0.55
+      similarity_scale: 0.08
+    sdd:
+      beta: 0.201
+      learning_rate: 3.16e-5
+      temperature: 0.065
+      hard_negatives_per_anchor: 2
+      refresh_start: 2
+      positive_top_k: 11
+      positive_threshold: 0.514
+      negative_threshold: 0.417
+      similarity_midpoint: 0.495
+      similarity_scale: 0.117
+
+  API-Bank:
+    dynamic:
+      beta: 0.162
+      learning_rate: 2.12e-5
+      temperature: 0.068
+      hard_negatives_per_anchor: 2
+      refresh_start: 1
+      positive_top_k: 8
+      positive_threshold: 0.626
+      negative_threshold: 0.5
+      similarity_midpoint: 0.55
+      similarity_scale: 0.08
+    sdd:
+      beta: 0.081
+      learning_rate: 2.82e-5
+      temperature: 0.044
+      hard_negatives_per_anchor: 3
+      refresh_start: 3
+      positive_top_k: 11
+      positive_threshold: 0.525
+      negative_threshold: 0.455
+      similarity_midpoint: 0.495
+      similarity_scale: 0.096
+

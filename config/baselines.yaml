@@ -1,0 +1,68 @@
+# Baseline hyperparameters for the six-method comparison.
+#
+# These are the effective values used by eval/run_four_datasets_six_methods_mrr_recall100.sh
+# and are identical across the four datasets: only DyGTR is tuned per dataset
+# (see dygtr.yaml). Every method uses the same backbone, the same shared
+# candidate pool (deduplicated train + test tools), the same three
+# epochs / propagation rounds, and seed 42.
+
+backbone:
+  name: Qwen3-Embedding-0.6B
+  local_path: model/Qwen3-Embedding/Qwen3-Embedding-0.6B
+
+shared:
+  seed: 42
+  epochs: 3
+  max_seq_length: 512
+  top_k: [1, "...", 100]        # Recall@1..100 is evaluated for every method
+  selection_metric: recall@5    # checkpoint selection for the trained methods
+
+methods:
+  Zero-shot:
+    runner: src/Zero-shot/qury_search.py
+    trained: false
+    note: the untuned backbone, scored through the shared evaluation path
+
+  ToolRetriever:
+    runner: src/ToolRetriever/train_query_tool.py
+    trained: true
+    epochs: 3
+    batch_size: 4
+    grad_accum: 32
+    eval_batch_size: 16
+    patience: 99
+    gradient_checkpointing: true
+    early_stop_metric: recall@5
+
+  Tool2Vec:
+    runner: src/tool2Vec/run_tool2vec.py
+    trained: false
+    batch_size: 16
+    max_seq_length: 512
+
+  COLT:
+    runner: src/colt/train.py
+    trained: true
+    mode: paper
+    semantic_epochs: 3
+    semantic_lr: 2.0e-5
+    semantic_batch: 4
+    epochs: 3                   # collaborative (LightGCN) epochs
+    learning_rate: 1.0e-4
+    collab_batch: 512
+    layers: 2
+    weight_decay: 1.0e-6
+    lam: 1.0
+    tau: 0.1
+    list_len: 10
+    patience: 99
+    encode_batch: 16
+    max_seq_length: 512
+    selection_k: 5
+
+  TGR:
+    runner: src/tool2Vec/run_tgr.py
+    trained: false
+    rounds: 3                   # graph propagation rounds
+    batch_size: 16
+    max_seq_length: 512
